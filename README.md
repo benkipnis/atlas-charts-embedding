@@ -18,7 +18,7 @@ npm install
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use the tabs to switch between **Unauthenticated (iframe)** and **Authenticated (SDK)**.
+Open [http://localhost:3001](http://localhost:3001). Use the tabs to switch between **Unauthenticated (iframe)** and **Authenticated (SDK)**.
 
 ## 1. Unauthenticated embedding (iframe)
 
