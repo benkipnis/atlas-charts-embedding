@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MongoDB Atlas Dashboards Embedding Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #00ed64;
+      --accent-dim: #00b84c;
+      --danger: #f85149;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Outfit", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .layout-main {
+      min-width: 0;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.6rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .tab:hover {
+      background: #232f42;
+      border-color: #3d4f6a;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .panel {
+      display: none;
+      animation: fade 0.2s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0 0 1rem 0;
+      color: var(--text);
+    }
+
+    .form-row {
+      margin-bottom: 1rem;
+    }
+
+    .form-row:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      max-width: 400px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 237, 100, 0.2);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.6rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dim);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .chart-container {
+      min-height: 480px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .chart-container iframe {
+      display: block;
+      width: 100%;
+      height: 560px;
+      border: none;
+      border-radius: var(--radius);
+    }
+
+    .chart-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .chart-placeholder.sdk-placeholder {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chart-placeholder.sdk-placeholder .hint {
+      font-size: 0.85rem;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .iframe-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .iframe-hint code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.06);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    .layout-side {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+
+    .commands-responses-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .commands-responses-card h3 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 0.5rem 0;
+    }
+
+    .commands-responses-card h3:not(:first-child) {
+      margin-top: 1.25rem;
+    }
+
+    .commands-output,
+    .responses-output {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      overflow: auto;
+      max-height: 320px;
+      color: var(--text);
+    }
+
+    .commands-output.empty,
+    .responses-output.empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .layout-side {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="layout-main">
+      <header>
+        <h1>MongoDB Atlas Dashboards Embedding Demo</h1>
+        <p class="subtitle">Unauthenticated (iframe) and authenticated (JavaScript SDK) embedding</p>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="iframe">Unauthenticated (iframe)</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="sdk">Authenticated (SDK)</button>
+      </div>
+
+      <!-- Unauthenticated: iframe -->
+      <section id="panel-iframe" class="panel active" role="tabpanel">
+      <div class="card">
+        <h2>Unauthenticated dashboard (iframe)</h2>
+        <p class="iframe-hint">
+          Use the <strong>Charts Base URL</strong> and <strong>Dashboard ID</strong> from the dashboard’s Embed dialog (Unauthenticated tab). 
+          URL format: <code>{baseUrl}/embed/dashboards?id={dashboardId}&autoRefresh=true&maxDataAge=60</code>
+        </p>
+        <div class="form-row">
+          <label for="iframe-base-url">Charts Base URL</label>
+          <input type="text" id="iframe-base-url" placeholder="https://charts.mongodb.com/charts-your-app-id" />
+        </div>
+        <div class="form-row">
+          <label for="iframe-dashboard-id">Dashboard ID</label>
+          <input type="text" id="iframe-dashboard-id" placeholder="e.g. a1b2c3d4-a1b2-c3d4-9766-47b0b2daaff3" />
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" id="iframe-load">Load dashboard</button>
+        </div>
+      </div>
+      <div class="chart-container" id="iframe-container">
+        <div class="chart-placeholder" id="iframe-placeholder">
+          Enter Base URL and Dashboard ID above, then click Load dashboard.
+        </div>
+        <iframe id="iframe-chart" style="display: none;" title="Embedded dashboard"></iframe>
+      </div>
+    </section>
+
+    <!-- Authenticated: SDK -->
+    <section id="panel-sdk" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Authenticated dashboard (JavaScript SDK)</h2>
+        <p class="iframe-hint">
+          Use the <strong>Charts Base URL</strong> and <strong>Dashboard ID</strong> from the dashboard’s Embed dialog (Authenticated tab).
+          Set <strong>JWT signing key</strong> to the same value as your Custom JWT provider’s Signing Key in Charts.
+        </p>
+        <div class="form-row">
+          <label for="sdk-base-url">Charts Base URL</label>
+          <input type="text" id="sdk-base-url" placeholder="https://charts.mongodb.com/charts-your-app-id" />
+        </div>
+        <div class="form-row">
+          <label for="sdk-dashboard-id">Dashboard ID</label>
+          <input type="text" id="sdk-dashboard-id" placeholder="e.g. d98f67cf-374b-4823-a2a8-f86e9d480065" />
+        </div>
+        <div class="form-row">
+          <label for="sdk-signing-key">JWT signing key</label>
+          <input type="text" id="sdk-signing-key" placeholder="e.g. topsecret" autocomplete="off" />
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" id="sdk-load">Load dashboard</button>
+          <span class="error-msg" id="sdk-error" style="display: none;"></span>
+        </div>
+      </div>
+      <div class="chart-container" id="sdk-container">
+        <div class="chart-placeholder sdk-placeholder" id="sdk-placeholder">
+          Enter Base URL, Dashboard ID, and JWT signing key (must match Charts Custom JWT provider), then click Load dashboard.
+          <span class="hint">The server signs a JWT with your key and the SDK sends it to Charts.</span>
+        </div>
+        <div id="sdk-dashboard-node" style="display: none; min-height: 480px;"></div>
+      </div>
+    </section>
+    </div>
+
+    <aside class="layout-side" aria-label="Commands and responses">
+      <div class="commands-responses-card">
+        <h3>Commands</h3>
+        <pre id="commands-output" class="commands-output empty">Load a dashboard to see the exact iframe or SDK code used.</pre>
+        <h3>Responses</h3>
+        <pre id="responses-output" class="responses-output empty">Responses will appear here (abbreviated when long).</pre>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/@mongodb-js/charts-embed-dom@^2.0.0"></script>
+  <script src="app.js"></script>
+</body>
+</html>

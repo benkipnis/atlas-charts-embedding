@@ -1,0 +1,14 @@
+node_modules/
+*.log
+.DS_Store
+
+# Secrets and local config (never commit real keys, URLs, or passphrases)
+.env
+.env.*
+!.env.example
+*.pem
+config.local.js
+secrets.js
+credentials.json
+.env.local
+.env.*.local
